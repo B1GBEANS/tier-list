@@ -115,8 +115,9 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .roster .av:first-child { margin-left: 0; }
 .av { font-size: 12.5px; letter-spacing: -.02em; overflow: hidden; }
-.av.pic { padding: 3px; }
-.av img { display: block; width: 26px; height: 26px; object-fit: contain; }
+.av.pic { padding: 0; border: 0; background: transparent; overflow: visible; filter: drop-shadow(0 1px 2px rgba(29,36,49,.3)); }
+.av img, .av .sil { display: block; width: 32px; height: 32px; object-fit: contain; }
+.av .sil { background: var(--pc); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
 .ico-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 2px; }
 .ico {
   width: 38px; height: 38px; border-radius: 50%; border: 0; padding: 5px; cursor: pointer; display: grid; place-items: center;
@@ -280,7 +281,10 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none 
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; pointer-events: none;
   color: var(--muted); font-weight: 500; font-size: 15px; padding: 0 16px; text-align: center;
 }
-.pool-empty img { height: 54px; width: auto; }
+.pool-empty img { height: 54px; width: auto; flex: none; }
+.pe-text { display: flex; flex-direction: column; gap: 3px; text-align: left; }
+.pe-text b { font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+.pe-text span { font-size: 14px; line-height: 1.35; }
 .foot { margin: 12px 2px 0; display: flex; align-items: center; gap: 16px; color: var(--page-ink); font-size: 13px; font-weight: 500; line-height: 1.5; }
 .socials { display: flex; gap: 8px; flex: none; }
 .socials button { border: 0; padding: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 17px; }
@@ -346,13 +350,14 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none 
 .rc { position: absolute; left: 0; top: 0; transition: transform .1s linear, opacity .2s; will-change: transform; }
 .rc.gone { opacity: 0; }
 .rc svg { display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
-.rc-name {
-  position: absolute; left: 16px; top: 18px; display: flex; align-items: center; gap: 5px; background: var(--pc); color: #fff; font-weight: 600; font-size: 13px; line-height: 1;
-  padding: 3px 10px 3px 3px; border-radius: 6px 14px 14px 14px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.25);
+.rc-name { position: absolute; left: 16px; top: 18px; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.rc-pill {
+  background: var(--pc); color: #fff; font-weight: 600; font-size: 13px; line-height: 1; padding: 6px 10px;
+  border-radius: 6px 14px 14px 14px; box-shadow: 0 2px 6px rgba(0,0,0,.25);
 }
-.rc-name .av { width: 22px; height: 22px; margin: 0; border: 0; font-size: 10px; background: rgba(255,255,255,.26); }
-.rc-name .av.pic { padding: 0; background: transparent; overflow: visible; }
-.rc-name .av img { width: 22px; height: 22px; }
+.rc-name .av { width: 24px; height: 24px; margin: 0; border: 0; font-size: 10px; background: var(--pc); color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.rc-name .av.pic { width: 28px; height: 28px; background: transparent; box-shadow: none; }
+.rc-name .av.pic img, .rc-name .av.pic .sil { width: 28px; height: 28px; }
 .rc-chip { position: absolute; left: 22px; top: -22px; width: max-content; max-width: 14em; transform: rotate(-4deg) scale(.9); transform-origin: left center; box-shadow: 0 3px 0 var(--e), 0 12px 22px rgba(40,20,70,.3); opacity: .95; }
 
 /* ---------- room dialog ---------- */
@@ -421,6 +426,8 @@ dialog input[type=text]:focus, dialog select:focus { border-color: var(--accent)
   .swatches .sw { width: 25px; height: 25px; }
   .style-row { justify-content: space-between; }
   .pool-wrap { flex: 1 1 0; min-height: 96px; display: flex; flex-direction: column; }
+  .pool-empty { flex-direction: column; gap: 10px; }
+  .pe-text { text-align: center; max-width: 15em; }
   .pool { flex: 1 1 0; min-height: 0; max-height: none; }
   /* "Medium" words grow and shrink so the whole board fits the height of the window */
   html[data-size=m] { --chip-h: clamp(38px, calc((100vh - 206px) / var(--rows, 7) - 31px), 60px); --chip-fs: calc(var(--chip-h) * .4); }
@@ -498,7 +505,7 @@ body.focus .pool-wrap { margin-top: 0; }
     </form>
     <div class="pool-wrap">
       <div id="pool" class="zone pool" data-zone="pool"></div>
-      <div id="poolEmpty" class="pool-empty"><img data-asset="flowerP" alt=""><span id="poolMsg"></span></div>
+      <div id="poolEmpty" class="pool-empty"><img data-asset="flowerP" alt=""><div class="pe-text"><b id="poolHead"></b><span id="poolMsg"></span></div></div>
     </div>
     <div id="trash" class="trash"></div>
   </section>
@@ -958,8 +965,8 @@ function render(animate) {
 
   const total = Object.keys(doc.items).length;
   $('#poolEmpty').hidden = doc.pool.length > 0;
-  $('#poolMsg').textContent = total ? 'Everything is ranked!' : 'Type a word above and press Enter — then drag it onto a tier.';
-  $('#poolEmpty').firstElementChild.hidden = total > 0;
+  $('#poolHead').textContent = total ? 'All ranked!' : 'Add your first word';
+  $('#poolMsg').textContent = total ? 'Add another above, or drag one back here.' : 'Type it above, press Enter, then drag it onto a tier.';
   $('#btnAddTier').hidden = doc.tiers.length >= MAX_TIERS;
   document.documentElement.style.setProperty('--rows', doc.tiers.length);   // lets "Medium" words size the rows to the window
   $('#btnUndo').disabled = hi <= 0; $('#btnRedo').disabled = hi >= hist.length - 1;
@@ -2124,17 +2131,22 @@ function refreshHeld() {
 function everyone() {
   return net.roster.map(p => Object.assign({}, p, { me: p.id === net.myId }));
 }
-const ICON_NAMES = { brain: 'Brain', cat: 'Cat', cow: 'Cow', egg: 'Egg', flowerP: 'Pink flower', flowerY: 'Yellow flower', frog: 'Frog', gnome: 'Gnome' };
+const ICON_NAMES = { cat: 'Cat', cow: 'Cow', frog: 'Frog', egg: 'Egg', brain: 'Brain', gnome: 'Gnome', flowerP: 'Pink flower', flowerY: 'Yellow flower' };   // in the order they are offered
+const SILHOUETTES = { cat: 1, cow: 1, frog: 1 };                // flat shapes: shown in the person's own color
 const cleanIcon = k => typeof k === 'string' && Object.prototype.hasOwnProperty.call(ICON_NAMES, k) && ASSET.icons && ASSET.icons[k] ? k : '';
 const initials = name => { const w = String(name || '').trim().split(/\s+/).filter(Boolean); return w.length ? (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase() : '?'; };
+/** How someone appears: their icon on its own (no circle behind it), or their initials in a circle of their color. */
 const avatar = p => {
   const k = cleanIcon(p.icon);
-  const a = h('span', { class: 'av' + (k ? ' pic' : ''), title: p.name + (p.me ? ' (you)' : '') }, k ? h('img', { src: ASSET.icons[k], alt: '' }) : initials(p.name));
+  let kid = initials(p.name);
+  if (k && SILHOUETTES[k]) { kid = h('i', { class: 'sil' }); kid.style.setProperty('--m', `url("${ASSET.icons[k]}")`); }
+  else if (k) kid = h('img', { src: ASSET.icons[k], alt: '' });
+  const a = h('span', { class: 'av' + (k ? ' pic' : ''), title: p.name + (p.me ? ' (you)' : '') }, kid);
   a.style.setProperty('--pc', p.color);
   return a;
 };
 /** The tag that travels with someone's pointer: their icon or initials, then their name. */
-function fillCursorLabel(p) { if (p.el) fill(p.el.querySelector('.rc-name'), avatar(p), h('span', {}, p.name)); }
+function fillCursorLabel(p) { if (p.el) fill(p.el.querySelector('.rc-name'), avatar(p), h('span', { class: 'rc-pill' }, p.name)); }
 function updateRoomUI() {
   const btn = $('#btnRoom'), ros = $('#roster');
   const out = lockedOut();
