@@ -30,7 +30,7 @@ try {
 [data-theme=light] {
   --page: #BEA1E2; --page-ink: rgba(255,253,249,.95); --surface: #FFFDF9; --row: #F3ECFA; --row-hover: #E9DAF7; --field: #FFFFFF;
   --ink: #1D2431; --muted: #7C778C; --line: #E4D8F1; --frame: #FFE39C;
-  --title: #FFE39C; --title-sh: #8365AC;
+  --title: #FFFDF9; --title-sh: #8365AC;
   --btn: #FFFDF9; --btn-ink: #8365AC; --btn-edge: rgba(92,62,140,.42);
   --accent: #8365AC; --focus: #6B4F9A; --danger: #C9426E;
   --shadow: 0 12px 32px rgba(84,54,128,.24); --arc: rgba(255,253,249,.5); --deco: .95; --ring: rgba(29,36,49,.13);
@@ -38,7 +38,7 @@ try {
 [data-theme=dark] {
   --page: #151A24; --page-ink: #A9AFC0; --surface: #1D2431; --row: #28303F; --row-hover: #353F52; --field: #161B25;
   --ink: #FFFDF9; --muted: #A2A8BA; --line: #343D50; --frame: #FFE39C;
-  --title: #FFE39C; --title-sh: rgba(0,0,0,.55);
+  --title: #FFFDF9; --title-sh: #8365AC;
   --btn: #2A3344; --btn-ink: #F3ECFA; --btn-edge: #0C0F16;
   --accent: #BEA1E2; --focus: #D5C2F0; --danger: #F197B6;
   --shadow: 0 12px 32px rgba(0,0,0,.5); --arc: rgba(190,161,226,.07); --deco: .22; --ring: rgba(255,253,249,.2);
@@ -75,7 +75,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .deco .a1 { width: 340px; height: 340px; right: -190px; bottom: 6%; }
 .deco .a2 { width: 260px; height: 260px; left: -160px; top: 24%; }
 
-#app { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 0 20px 14px; }
+#app { position: relative; z-index: 1; max-width: 1600px; margin: 0 auto; padding: 0 14px 12px; }
 .main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .col { min-width: 0; }
 
@@ -129,8 +129,9 @@ button { -webkit-tap-highlight-color: transparent; }
 .rm-list + .ico-row { margin: 0 0 16px; }
 
 #title {
-  flex: 0 1 auto; text-align: center; margin: 0; font-size: clamp(26px, 3vw, 38px); font-weight: 700; line-height: 1.05; color: var(--title);
-  text-shadow: 0 3px 0 var(--title-sh); outline: none; border-radius: 12px; padding: 3px 10px;
+  flex: 0 1 auto; text-align: center; margin: 0; font-size: clamp(28px, 3.4vw, 46px); font-weight: 700; line-height: 1.05; color: var(--title);
+  -webkit-text-stroke: .2em var(--title-sh); paint-order: stroke fill; text-shadow: 0 .09em 0 var(--title-sh); letter-spacing: .02em;
+  outline: none; border-radius: 12px; padding: 3px 14px;
   min-width: 0; overflow-wrap: anywhere; cursor: text; transition: background-color .15s;
 }
 #title:hover, #title:focus { background: rgba(255,255,255,.14); }
@@ -414,7 +415,7 @@ dialog input[type=text]:focus, dialog select:focus { border-color: var(--accent)
   /* header shares the board's columns, so the title can sit dead center over the board while the logo stays left */
   .top { display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 16px; }
   .brand { grid-area: 1 / 1; justify-self: start; }
-  .title-wrap { grid-area: 1 / 1; justify-self: center; max-width: calc(100% - 310px); }
+  .title-wrap { grid-area: 1 / 1; justify-self: center; max-width: 100%; }
   .roster { grid-area: 1 / 1; justify-self: end; margin: 0; }
   .top-actions { grid-area: 1 / 2; justify-self: stretch; flex-wrap: nowrap; gap: 6px; min-width: 0; }   /* same left and right edge as the panel below */
   .top-actions #btnRoom { flex: 1 1 0; min-width: 0; padding: 0 10px; }
@@ -430,7 +431,10 @@ dialog input[type=text]:focus, dialog select:focus { border-color: var(--accent)
   .pe-text { text-align: center; max-width: 15em; }
   .pool { flex: 1 1 0; min-height: 0; max-height: none; }
   /* "Medium" words grow and shrink so the whole board fits the height of the window */
-  html[data-size=m] { --chip-h: clamp(38px, calc((100vh - 206px) / var(--rows, 7) - 31px), 60px); --chip-fs: calc(var(--chip-h) * .4); }
+  html[data-size=m] {
+    --gap: 6px; --chip-h: clamp(38px, calc((100vh - 152px) / var(--rows, 7) - 27px), 96px); --chip-fs: calc(var(--chip-h) * .44);   /* big words: this gets shown on streams */
+    --label-w: clamp(98px, calc(var(--chip-h) * 1.9), 170px);
+  }
 }
 
 /* ---------- locked by the host (guests only) ---------- */
@@ -454,21 +458,21 @@ body.focus .pool-wrap { margin-top: 0; }
 .xhead { position: relative; display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 104px; padding: 0 300px; margin-bottom: 30px; }
 .xlogo { position: absolute; left: 0; top: 0; height: 104px; width: auto; }
 .xsep { width: 52px; height: 52px; flex: none; }
-.xtitle { font-size: 62px; font-weight: 700; line-height: 1.05; color: var(--title); text-shadow: 0 4px 0 var(--title-sh); text-align: center; overflow-wrap: anywhere; min-width: 0; }
+.xtitle { font-size: 62px; font-weight: 700; line-height: 1.05; color: var(--title); -webkit-text-stroke: .2em var(--title-sh); paint-order: stroke fill; text-shadow: 0 .09em 0 var(--title-sh); letter-spacing: .02em; text-align: center; overflow-wrap: anywhere; min-width: 0; }
 .xstage .board { position: relative; box-shadow: none; border-width: 5px; }
 
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 </style>
 </head>
 <body>
-<div class="deco" aria-hidden="true">
+<div class="deco" aria-hidden="true" hidden>
   <i class="a1"></i><i class="a2"></i>
   <img class="f1" data-asset="flowerY" alt=""><img class="f2" data-asset="flowerP" alt="">
 </div>
 
 <div id="app">
   <header class="top">
-    <div class="brand"><img data-asset="logo" alt="Discovering Divergency Podcast"></div>
+    <div class="brand" hidden><img data-asset="logo" alt="Discovering Divergency Podcast"></div>
     <div class="title-wrap">
       <img class="sep" data-asset="flowerY" alt="">
       <h1 id="title" spellcheck="false" aria-label="Tier list title"></h1>
@@ -511,7 +515,7 @@ body.focus .pool-wrap { margin-top: 0; }
   </section>
   </div>
 
-  <footer class="foot">
+  <footer class="foot" hidden>
     <nav class="socials" aria-label="Discovering Divergency elsewhere">
       <a href="https://www.youtube.com/@DiscoveringDivergency" target="_blank" rel="noopener noreferrer" title="Discovering Divergency on YouTube" aria-label="Discovering Divergency on YouTube"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9A28 28 0 0 0 2 12a28 28 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28 28 0 0 0 22 12a28 28 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg></a>
       <a href="https://open.spotify.com/show/033AJJqlP6Q3Urwon20Vvq" target="_blank" rel="noopener noreferrer" title="Discovering Divergency on Spotify" aria-label="Discovering Divergency on Spotify"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><g fill="none" stroke="var(--btn)" stroke-linecap="round"><path stroke-width="2" d="M7 9.4c3.5-1 7.3-.7 10.4 1"/><path stroke-width="1.8" d="M7.6 12.5c2.9-.8 6-.5 8.6.9"/><path stroke-width="1.6" d="M8.3 15.4c2.2-.6 4.5-.4 6.5.7"/></g></svg></a>
