@@ -1,3 +1,3 @@
-# Discovering Divergency Tier List
+# Moved
 
-A tier list tool for the Discovering Divergency podcast. Open `index.html` in a browser, or visit the hosted page.
+The tier list tool now lives at https://discoveringdivergency-tierlist.github.io/
